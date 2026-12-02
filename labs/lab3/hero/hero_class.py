@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 from enum import Enum
@@ -45,23 +46,35 @@ class HeroClass(Enum):
 
         raise UnknownCodeError("Класс героя", code)
 
+    def evasion(self, level: int = 1) -> float:
+        if self == HeroClass.RANGER:
+            return 0.15
+
+        if self == HeroClass.MAGE and level >= 3:
+            return 0.10
+
+        return 0.0
+
+    def barrier(self, level: int = 1) -> int:
+        if self == HeroClass.MAGE:
+            return 30
+
+        if self == HeroClass.WARRIOR and level >= 3:
+            return 20
+
+        if self == HeroClass.RANGER and level >= 5:
+            return 15
+
+        return 0
+
     def create_defense(
         self,
         armor: Armor,
         level: int
     ) -> DamageHandler:
 
-        evasion = 0.15 if self == HeroClass.RANGER else 0.0
-        barrier = 30 if self == HeroClass.MAGE else 0
-
-        if self == HeroClass.WARRIOR and level >= 3:
-            barrier = 20
-
-        elif self == HeroClass.RANGER and level >= 5:
-            barrier = 15
-
-        elif self == HeroClass.MAGE and level >= 3:
-            evasion = 0.10
+        evasion = self.evasion(level)
+        barrier = self.barrier(level)
 
         armor_handler = ArmorHandler(armor.defense)
         first = armor_handler
