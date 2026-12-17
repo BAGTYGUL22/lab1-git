@@ -1,4 +1,3 @@
-
 from labs.lab3.game.game_facade import GameFacade
 from labs.lab3.hero.hero import Hero
 from labs.lab3.item.item import Item
@@ -74,16 +73,12 @@ class GameApiService:
     def sell(self, name: str, request: InventoryRequest):
         hero = self.game.get_hero(name)
         item = self._check_inventory(hero, request)
-
-        price = self.game.sell(
-            name,
-            request.inventory_index
-        )
+        price = self.game.sell(name, request.inventory_index)
 
         return self.mapper.to_trade_response(
             item,
             price,
-            self.mapper.to_hero_response(hero)
+            self.hero(name)
         )
 
     def equip(self, name: str, request: InventoryRequest):
@@ -98,7 +93,7 @@ class GameApiService:
 
         return self.mapper.to_equipment_response(
             item,
-            self.mapper.to_hero_response(hero)
+            self.hero(name)
         )
 
     def explore(self, name: str, request: ExpeditionRequest):

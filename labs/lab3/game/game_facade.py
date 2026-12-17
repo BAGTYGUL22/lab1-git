@@ -1,5 +1,6 @@
-
+from collections.abc import Callable
 from pathlib import Path
+
 from ..core.game_errors import HeroAlreadyExistsError, HeroNotFoundError
 from ..camp.merchant import Merchant
 from ..item.default_catalog import (
@@ -10,6 +11,8 @@ from ..item.default_catalog import (
     CHAINMAIL,
     PLATE_ARMOR,
 )
+from ..item.item_catalog import ItemCatalog
+
 from ..world.forest import Forest
 from ..world.haunted_manor import HauntedManor
 from ..world.crypt import Crypt
@@ -25,8 +28,10 @@ from ..event.game_event_publisher import GameEventPublisher
 from ..progress.achievement_tracker import AchievementTracker
 from ..progress.expedition_journal import ExpeditionJournal
 
+from ..storage.hero_repository import HeroRepository
 from ..storage.file_hero_repository import FileHeroRepository
 from ..storage.caching_hero_repository import CachingHeroRepository
+
 from ..core.unknown_code_error import UnknownCodeError
 from ..hero.hero_class import HeroClass
 from ..item.item import Item
@@ -37,9 +42,12 @@ from ..event.game_event import GameEvent
 from ..world.expedition_report import ExpeditionReport
 
 
+RepositoryFactory = Callable[[ItemCatalog], HeroRepository]
+
+
 class GameFacade:
 
-    def __init__(self, save_file: Path) -> None:
+    def __init__(self, source: Path | RepositoryFactory) -> None:
         self._catalog = create_default_catalog()
 
         self._locations = LocationRegistry([
@@ -66,8 +74,12 @@ class GameFacade:
             ]
         )
 
-        self._heroes = CachingHeroRepository(
-            FileHeroRepository(save_file, self._catalog)
+        self._heroes: HeroRepository = (
+            CachingHeroRepository(
+                FileHeroRepository(source, self._catalog)
+            )
+            if isinstance(source, Path)
+            else source(self._catalog)
         )
 
         self._events = GameEventPublisher()
